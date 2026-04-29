@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartografía Social — Violencias en el Campus</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #fffdf7;
+    --border: #d4c9b0;
+    --text: #2a2318;
+    --muted: #7a6e5f;
+    --accent: #8b3a3a;
+    --accent2: #3a6b8b;
+    --accent3: #3a8b5c;
+    --yellow: #e8c84a;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(42,35,24,0.10);
+
+    /* marker colors */
+    --fisica: #c0392b;
+    --sexual: #8e44ad;
+    --psicologica: #e67e22;
+    --economica: #2980b9;
+    --segura: #27ae60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(42,35,24,0.07);
+  }
+  .logo-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+  }
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  header p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .step-bar {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .step-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .step-dot.active { background: var(--accent); }
+  .step-dot.done { background: var(--accent3); }
+
+  /* ── SECTIONS ── */
+  .section {
+    display: none;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    animation: fadeUp 0.4s ease;
+  }
+  .section.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    line-height: 1.2;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 1.8rem;
+    line-height: 1.6;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    margin-bottom: 1.2rem;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    color: var(--accent);
+  }
+  .card p { font-size: 0.9rem; line-height: 1.7; color: var(--text); }
+
+  /* ── CONSENT ── */
+  .consent-list { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.5rem; }
+  .consent-list li {
+    display: flex; align-items: flex-start; gap: 0.7rem;
+    font-size: 0.9rem; line-height: 1.6;
+  }
+  .consent-list li::before {
+    content: '→';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .checkbox-wrap {
+    display: flex; align-items: center; gap: 0.8rem;
+    background: #fff8ee;
+    border: 1.5px solid var(--yellow);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .checkbox-wrap input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+  /* ── FORM FIELDS ── */
+  label { font-size: 0.85rem; font-weight: 500; color: var(--muted); display: block; margin-bottom: 0.4rem; }
+  select, input[type=text], input[type=number], textarea {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 90px; }
+
+  .field-group { margin-bottom: 1.2rem; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* ── LIKERT ── */
+  .likert-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .likert-item p { font-size: 0.92rem; line-height: 1.5; margin-bottom: 1rem; }
+  .likert-scale {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .likert-scale label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 44px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .likert-scale input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  /* ── MAP ── */
+  #map-container {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    background: #c8d8c0;
+    cursor: crosshair;
+    user-select: none;
+  }
+  #campus-img {
+    width: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  #campus-placeholder {
+    width: 100%;
+    height: 380px;
+    background: linear-gradient(135deg, #c8d8c0 0%, #a8c0a0 40%, #8aaa80 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.8rem;
+    color: #4a6a40;
+  }
+  #campus-placeholder .map-icon { font-size: 3rem; }
+  #campus-placeholder p { font-size: 0.9rem; font-weight: 500; }
+
+  #markers-layer {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .marker {
+    position: absolute;
+    width: 28px; height: 28px;
+    border-radius: 50% 50% 50% 0;
+    transform: translate(-50%, -100%) rotate(-45deg);
+    border: 2.5px solid rgba(255,255,255,0.9);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    cursor: pointer;
+    pointer-events: all;
+    transition: transform 0.15s;
+  }
+  .marker:hover { transform: translate(-50%, -105%) rotate(-45deg) scale(1.15); }
+  .marker.fisica   { background: var(--fisica); }
+  .marker.sexual   { background: var(--sexual); }
+  .marker.psicologica { background: var(--psicologica); }
+  .marker.economica  { background: var(--economica); }
+  .marker.segura   { background: var(--segura); }
+
+  .marker-tooltip {
+    position: absolute;
+    background: var(--text);
+    color: #fff;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.78rem;
+    max-width: 220px;
+    line-height: 1.5;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: pre-wrap;
+  }
+  .marker-tooltip.show { opacity: 1; transform: translateY(0); }
+
+  /* ── TYPE SELECTOR ── */
+  .type-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .type-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 99px;
+    border: 2px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .type-btn[data-type=fisica]      { border-color: var(--fisica); }
+  .type-btn[data-type=sexual]      { border-color: var(--sexual); }
+  .type-btn[data-type=psicologica] { border-color: var(--psicologica); }
+  .type-btn[data-type=economica]   { border-color: var(--economica); }
+  .type-btn[data-type=segura]      { border-color: var(--segura); }
+
+  .type-btn.selected[data-type=fisica]      { background: var(--fisica); color: #fff; }
+  .type-btn.selected[data-type=sexual]      { background: var(--sexual); color: #fff; }
+  .type-btn.selected[data-type=psicologica] { background: var(--psicologica); color: #fff; }
+  .type-btn.selected[data-type=economica]   { background: var(--economica); color: #fff; }
+  .type-btn.selected[data-type=segura]      { background: var(--segura); color: #fff; }
+
+  /* ── NARRATIVE MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42,35,24,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.25);
+    animation: fadeUp 0.3s ease;
+  }
+  .modal h3 { font-family: 'Fraunces', serif; font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .modal p  { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .modal textarea { margin-bottom: 1rem; }
+  .modal-btns { display: flex; gap: 0.8rem; justify-content: flex-end; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 99px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #712e2e; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--border); background: var(--bg); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── THANK YOU ── */
+  #section-fin {
+    text-align: center;
+    padding: 4rem 1.5rem;
+  }
+  .fin-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+  }
+  #section-fin h2 { margin-bottom: 0.6rem; }
+  #section-fin p { color: var(--muted); max-width: 480px; margin: 0 auto 2rem; line-height: 1.7; }
+
+  /* ── EXPORT BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8f5ee;
+    border: 1px solid #a8d8b8;
+    border-radius: 99px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--accent3);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── MARKERS LIST ── */
+  .markers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    max-height: 180px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .marker-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 0.7rem;
+    font-size: 0.82rem;
+  }
+  .marker-entry .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .marker-entry .entry-text { line-height: 1.5; }
+  .marker-entry .entry-type { font-weight: 500; }
+  .marker-entry .entry-narr { color: var(--muted); }
+  .marker-entry .del-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+    padding: 0 2px;
+  }
+  .marker-entry .del-btn:hover { color: var(--accent); }
+
+  /* instructions hint */
+  .map-hint {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .map-hint::before { content: 'ℹ️'; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-dot">C</div>
+  <div>
+    <h1>Cartografía Social — Campus Universitario</h1>
+    <p>Instrumento de investigación participativa sobre violencias</p>
+  </div>
+  <div class="step-bar">
+    <div class="step-dot" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+</header>
+
+<!-- ══════════════════ SECCIÓN 0: CONSENTIMIENTO ══════════════════ -->
+<div id="section-0" class="section visible">
+  <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+  <h2>Consentimiento informado</h2>
+  <p class="subtitle">Antes de iniciar, lee con atención la siguiente información sobre el estudio.</p>
+
+  <div class="card">
+    <h3>¿De qué trata esta investigación?</h3>
+    <p>Este estudio busca identificar y mapear las formas de violencia que ocurren en los espacios del campus universitario, a partir de las experiencias y percepciones de estudiantes, docentes y personal administrativo. Los resultados serán utilizados exclusivamente con fines académicos y para el diseño de políticas de prevención institucionales.</p>
+  </div>
+
+  <div class="card">
+    <h3>Tu participación implica</h3>
+    <ul class="consent-list">
+      <li>Responder un formulario con datos sociodemográficos básicos (rol, género, rango de edad).</li>
+      <li>Marcar en el mapa del campus los lugares donde has observado o experimentado situaciones de violencia, o que percibes como seguros.</li>
+      <li>Responder preguntas de percepción sobre la seguridad en el campus (escala Likert 1–5).</li>
+      <li>Compartir, si lo deseas, una narrativa libre sobre tu experiencia.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Confidencialidad y derechos</h3>
+    <ul class="consent-list">
+      <li>Tu participación es <strong>voluntaria y anónima</strong>. No se recopilan nombres ni datos de identificación.</li>
+      <li>Puedes abandonar el instrumento en cualquier momento sin consecuencias.</li>
+      <li>Los datos serán almacenados de forma segura y solo el equipo investigador tendrá acceso a ellos.</li>
+      <li>Tienes derecho a solicitar la eliminación de tu respuesta comunicándote con el equipo de investigación.</li>
+    </ul>
+  </div>
+
+  <label class="checkbox-wrap" style="margin-bottom:1.6rem">
+    <input type="checkbox" id="consent-check">
+    He leído y comprendido la información anterior. Acepto participar voluntariamente en este estudio.
+  </label>
+
+  <div class="nav-row" style="justify-content:flex-end">
+    <button class="btn btn-primary" onclick="checkConsent()">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 1: DATOS SOCIODEMOGRÁFICOS ══════════════════ -->
+<div id="section-1" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+  <h2>Datos sociodemográficos</h2>
+  <p class="subtitle">Esta información nos ayuda a analizar las respuestas por grupos. No permite identificarte.</p>
+
+  <div class="card">
+    <div class="field-row">
+      <div class="field-group">
+        <label for="rol">Rol en la universidad</label>
+        <select id="rol">
+          <option value="">Selecciona...</option>
+          <option>Estudiante de pregrado</option>
+          <option>Estudiante de posgrado</option>
+          <option>Docente</option>
+          <option>Personal administrativo</option>
+          <option>Personal de servicios generales</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="genero">Género</label>
+        <select id="genero">
+          <option value="">Selecciona...</option>
+          <option>Mujer</option>
+          <option>Hombre</option>
+          <option>No binario / género diverso</option>
+          <option>Prefiero no decir</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label for="edad">Rango de edad</label>
+        <select id="edad">
+          <option value="">Selecciona...</option>
+          <option>17–22 años</option>
+          <option>23–28 años</option>
+          <option>29–35 años</option>
+          <option>36–45 años</option>
+          <option>46 años o más</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="tiempo">Tiempo en la institución</label>
+        <select id="tiempo">
+          <option value="">Selecciona...</option>
+          <option>Menos de 1 año</option>
+          <option>1–3 años</option>
+          <option>4–7 años</option>
+          <option>Más de 7 años</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label for="facultad">Facultad o dependencia</label>
+      <input type="text" id="facultad" placeholder="Ej: Facultad de Ciencias Sociales">
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(0)">← Anterior</button>
+    <button class="btn btn-primary" onclick="validateSocio()">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 2: MAPA / CARTOGRAFÍA ══════════════════ -->
+<div id="section-2" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+  <h2>Cartografía del campus</h2>
+  <p class="subtitle">Selecciona el tipo de situación y haz clic sobre el mapa para marcar el lugar. Puedes agregar varios marcadores. Al hacer clic en un marcador, podrás añadir una narrativa.</p>
+
+  <div class="card" style="padding:1rem 1.4rem">
+    <p style="font-size:0.85rem;font-weight:500;margin-bottom:0.7rem;">1. Selecciona el tipo de situación:</p>
+    <div class="type-selector">
+      <button class="type-btn" data-type="fisica" onclick="selectType('fisica')">🔴 Violencia física</button>
+      <button class="type-btn" data-type="sexual" onclick="selectType('sexual')">🟣 Violencia sexual</button>
+      <button class="type-btn" data-type="psicologica" onclick="selectType('psicologica')">🟠 Violencia psicológica</button>
+      <button class="type-btn" data-type="economica" onclick="selectType('economica')">🔵 Violencia económica</button>
+      <button class="type-btn" data-type="segura" onclick="selectType('segura')">🟢 Zona segura</button>
+    </div>
+    <p class="map-hint" style="margin-bottom:0;">2. Haz clic en el mapa para colocar el marcador</p>
+  </div>
+
+  <div id="map-container" onclick="handleMapClick(event)">
+    <!-- Si tienes la foto del campus, reemplaza este div por: <img id="campus-img" src="TU_FOTO.jpg"> -->
+    <div id="campus-placeholder">
+      <div class="map-icon">🗺️</div>
+      <p>Mapa del Campus Universitario</p>
+      <p style="font-size:0.78rem;opacity:0.7">Haz clic para marcar puntos</p>
+    </div>
+    <div id="markers-layer"></div>
+    <div id="tooltip" class="marker-tooltip"></div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--fisica)"></div> Violencia física</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--sexual)"></div> Violencia sexual</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--psicologica)"></div> Violencia psicológica</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--economica)"></div> Violencia económica</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--segura)"></div> Zona segura</div>
+  </div>
+
+  <!-- Lista de marcadores colocados -->
+  <div id="markers-list-wrap" style="display:none;margin-top:1.2rem">
+    <p style="font-size:0.85rem;font-weight:500;margin-bottom:0.3rem;">Marcadores colocados:</p>
+    <div class="markers-list" id="markers-list"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(1)">← Anterior</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 3: LIKERT ══════════════════ -->
+<div id="section-3" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+  <h2>Percepción de seguridad</h2>
+  <p class="subtitle">Indica tu nivel de acuerdo con cada afirmación. (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo)</p>
+
+  <div id="likert-container"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(2)">← Anterior</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 4: NARRATIVA LIBRE ══════════════════ -->
+<div id="section-4" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+  <h2>Narrativa libre</h2>
+  <p class="subtitle">Este espacio es opcional. Puedes compartir con tus propias palabras una experiencia, observación o reflexión sobre la seguridad en el campus.</p>
+
+  <div class="card">
+    <div class="field-group">
+      <label for="narrativa-global">Tu narrativa (opcional)</label>
+      <textarea id="narrativa-global" rows="6" placeholder="Escribe aquí lo que quieras compartir. No incluyas nombres propios ni datos que te identifiquen..."></textarea>
+    </div>
+    <div class="field-group">
+      <label for="sugerencias">Sugerencias para mejorar la seguridad en el campus (opcional)</label>
+      <textarea id="sugerencias" rows="4" placeholder="¿Qué cambios propondrías?"></textarea>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(3)">← Anterior</button>
+    <button class="btn btn-primary" onclick="submitForm()">Enviar respuesta ✓</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN FIN ══════════════════ -->
+<div id="section-fin" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  <div class="fin-icon">🌱</div>
+  <h2>¡Gracias por participar!</h2>
+  <p>Tu respuesta ha sido registrada. Tu aporte es valioso para construir un campus más seguro y equitativo para toda la comunidad universitaria.</p>
+  <div class="badge">✓ Respuesta guardada localmente</div>
+  <br><br>
+  <button class="btn btn-secondary" onclick="exportData()">⬇ Descargar mis datos (JSON)</button>
+  <br><br>
+  <p style="font-size:0.8rem;color:var(--muted)">Si tienes dudas sobre el estudio, comunícate con el equipo de investigación.</p>
+</div>
+
+<!-- ══════════════════ MODAL NARRATIVA DE MARCADOR ══════════════════ -->
+<div class="modal-overlay" id="narrative-modal">
+  <div class="modal">
+    <h3>Agrega una narrativa al punto</h3>
+    <p>Describe brevemente qué ocurre o ha ocurrido en este lugar. Es opcional y anónimo.</p>
+    <textarea id="modal-narrative" rows="4" placeholder="Describe la situación en este lugar..."></textarea>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Omitir</button>
+      <button class="btn btn-primary" onclick="saveMarkerNarrative()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const state = {
+  currentStep: 0,
+  totalSteps: 5,
+  consent: false,
+  socio: {},
+  markers: [],
+  likert: {},
+  narrativaGlobal: '',
+  sugerencias: ''
+};
+
+let selectedType = null;
+let pendingMarker = null;
+
+// ── LIKERT QUESTIONS ──
+const likertQuestions = [
+  "Me siento seguro/a caminando por el campus en horario diurno.",
+  "Me siento seguro/a en el campus durante la noche.",
+  "He presenciado situaciones de acoso o violencia en el campus.",
+  "Conozco los mecanismos de denuncia de la universidad.",
+  "Confío en que la institución actúa ante reportes de violencia.",
+  "Los espacios físicos del campus (iluminación, zonas solitarias) favorecen situaciones de riesgo.",
+  "La comunidad universitaria está sensibilizada sobre las violencias de género.",
+  "Me sentiría cómodo/a denunciando una situación de violencia en la universidad."
+];
+
+const likertLabels = ['1\nTotalmente\nen desacuerdo','2','3\nNi acuerdo\nni desacuerdo','4','5\nTotalmente\nde acuerdo'];
+
+// ── INIT ──
+window.onload = () => {
+  buildLikert();
+  updateStepDots();
+};
+
+function buildLikert() {
+  const container = document.getElementById('likert-container');
+  likertQuestions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'likert-item';
+    div.innerHTML = `
+      <p><strong>${i+1}.</strong> ${q}</p>
+      <div class="likert-scale">
+        ${[1,2,3,4,5].map((v,j) => `
+          <label>
+            <input type="radio" name="likert_${i}" value="${v}" onchange="state.likert['q${i}']=${v}">
+            ${likertLabels[j].replace(/\n/g,'<br>')}
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── NAVIGATION ──
+function goTo(step) {
+  document.getElementById(`section-${state.currentStep}`)?.classList.remove('visible');
+  document.getElementById(`section-${step}`)?.classList.remove('visible');
+  const target = step === 5 ? 'section-fin' : `section-${step}`;
+  document.getElementById(target).classList.add('visible');
+  state.currentStep = step;
+  updateStepDots();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStepDots() {
+  for (let i = 0; i < 5; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    dot.className = 'step-dot';
+    if (i < state.currentStep) dot.classList.add('done');
+    else if (i === state.currentStep) dot.classList.add('active');
+  }
+}
+
+// ── CONSENT ──
+function checkConsent() {
+  if (!document.getElementById('consent-check').checked) {
+    alert('Por favor, acepta el consentimiento informado para continuar.');
+    return;
+  }
+  state.consent = true;
+  goTo(1);
+}
+
+// ── SOCIO VALIDATION ──
+function validateSocio() {
+  const rol = document.getElementById('rol').value;
+  const genero = document.getElementById('genero').value;
+  const edad = document.getElementById('edad').value;
+  if (!rol || !genero || !edad) {
+    alert('Por favor, completa los campos obligatorios: Rol, Género y Rango de edad.');
+    return;
+  }
+  state.socio = {
+    rol, genero, edad,
+    tiempo: document.getElementById('tiempo').value,
+    facultad: document.getElementById('facultad').value
+  };
+  goTo(2);
+}
+
+// ── MAP ──
+function selectType(type) {
+  selectedType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+}
+
+function handleMapClick(e) {
+  if (!selectedType) {
+    alert('Primero selecciona el tipo de situación (botones de colores arriba del mapa).');
+    return;
+  }
+  const rect = document.getElementById('map-container').getBoundingClientRect();
+  const xPct = ((e.clientX - rect.left) / rect.width * 100).toFixed(2);
+  const yPct = ((e.clientY - rect.top) / rect.height * 100).toFixed(2);
+
+  pendingMarker = { type: selectedType, xPct, yPct, narrative: '' };
+  openModal();
+}
+
+// ── MODAL ──
+function openModal() {
+  document.getElementById('modal-narrative').value = '';
+  document.getElementById('narrative-modal').classList.add('open');
+}
+function closeModal() {
+  if (pendingMarker) finalizeMarker('');
+  document.getElementById('narrative-modal').classList.remove('open');
+}
+function saveMarkerNarrative() {
+  const text = document.getElementById('modal-narrative').value.trim();
+  finalizeMarker(text);
+  document.getElementById('narrative-modal').classList.remove('open');
+}
+
+function finalizeMarker(narrative) {
+  pendingMarker.narrative = narrative;
+  state.markers.push(pendingMarker);
+  renderMarker(pendingMarker, state.markers.length - 1);
+  updateMarkersList();
+  pendingMarker = null;
+}
+
+const typeLabels = {
+  fisica: 'Violencia física',
+  sexual: 'Violencia sexual',
+  psicologica: 'Violencia psicológica',
+  economica: 'Violencia económica',
+  segura: 'Zona segura'
+};
+
+const typeColors = {
+  fisica: 'var(--fisica)', sexual: 'var(--sexual)',
+  psicologica: 'var(--psicologica)', economica: 'var(--economica)', segura: 'var(--segura)'
+};
+
+function renderMarker(m, idx) {
+  const layer = document.getElementById('markers-layer');
+  const el = document.createElement('div');
+  el.className = `marker ${m.type}`;
+  el.style.left = m.xPct + '%';
+  el.style.top = m.yPct + '%';
+  el.dataset.idx = idx;
+  el.addEventListener('mouseenter', (e) => showTooltip(e, m));
+  el.addEventListener('mouseleave', hideTooltip);
+  layer.appendChild(el);
+}
+
+function showTooltip(e, m) {
+  const tooltip = document.getElementById('tooltip');
+  tooltip.textContent = `${typeLabels[m.type]}${m.narrative ? '\n"' + m.narrative + '"' : ''}`;
+  tooltip.style.left = (parseFloat(m.xPct) + 3) + '%';
+  tooltip.style.top = (parseFloat(m.yPct) - 10) + '%';
+  tooltip.classList.add('show');
+}
+function hideTooltip() {
+  document.getElementById('tooltip').classList.remove('show');
+}
+
+function updateMarkersList() {
+  const wrap = document.getElementById('markers-list-wrap');
+  const list = document.getElementById('markers-list');
+  wrap.style.display = 'block';
+  list.innerHTML = state.markers.map((m, i) => `
+    <div class="marker-entry">
+      <div class="dot" style="background:${typeColors[m.type]}"></div>
+      <div class="entry-text">
+        <div class="entry-type">${typeLabels[m.type]}</div>
+        ${m.narrative ? `<div class="entry-narr">"${m.narrative}"</div>` : ''}
+      </div>
+      <button class="del-btn" onclick="deleteMarker(${i})" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteMarker(idx) {
+  state.markers.splice(idx, 1);
+  // re-render all markers
+  document.getElementById('markers-layer').innerHTML = '<div id="tooltip" class="marker-tooltip"></div>';
+  state.markers.forEach((m, i) => renderMarker(m, i));
+  updateMarkersList();
+}
+
+// ── SUBMIT ──
+function submitForm() {
+  state.narrativaGlobal = document.getElementById('narrativa-global').value;
+  state.sugerencias = document.getElementById('sugerencias').value;
+  state.timestamp = new Date().toISOString();
+  // Save to localStorage as backup
+  const key = 'cartografia_' + Date.now();
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch(e) {}
+  goTo(5);
+}
+
+// ── EXPORT ──
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cartografia_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
